@@ -5,7 +5,6 @@
 """Prepare a local Iceberg fixture and a DuckDB version of the repository mart."""
 import json
 import subprocess
-from urllib.parse import unquote, urlsplit
 from pathlib import Path
 
 import pyarrow as pa
@@ -15,7 +14,7 @@ root = Path(__file__).resolve().parents[2]
 state = root / "examples/local/state"
 state.mkdir(exist_ok=True)
 catalog = SqlCatalog("local", uri=f"sqlite:///{state}/catalog.sqlite",
-                     warehouse=(state / "warehouse").as_uri())
+                     warehouse=str(state / "warehouse"))
 catalog.create_namespace_if_not_exists("demo_shopify")
 
 # Two products, observed in both months. Order 101 contains two items.
@@ -27,7 +26,7 @@ columns = ["order_id", "line_item_id", "line_item_name", "line_item_quantity", "
 data = pa.Table.from_pylist([dict(zip(columns, row)) for row in items])
 table = catalog.create_table_if_not_exists("demo_shopify.order_item_lines", schema=data.schema)
 table.overwrite(data)
-metadata = unquote(urlsplit(table.metadata_location).path).replace("'", "''")
+metadata = table.metadata_location.removeprefix("file://").replace("'", "''")
 db = state / "shopify.duckdb"
 sql = f"""
 INSTALL iceberg; LOAD iceberg;
