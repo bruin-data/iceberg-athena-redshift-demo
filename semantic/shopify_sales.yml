@@ -1,0 +1,17 @@
+name: shopify_sales
+source:
+  table: demo_mart.shopify_order_lines
+  connection: redshift-default
+dimensions:
+  - name: product
+    expression: line_item_name
+    type: string
+    description: Product name recorded on the order line.
+  - name: order_month
+    expression: cast(date_trunc('month', cast(order_created_at as timestamp)) as date)
+    type: time
+    description: Calendar month when the order was created.
+metrics:
+  - name: units_ordered
+    expression: sum(line_item_quantity)
+    description: Quantity ordered across line items, before refunds or returns.

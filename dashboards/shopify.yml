@@ -1,0 +1,15 @@
+name: Shopify orders
+connection: redshift-default
+model: shopify_sales
+rows:
+  - widgets:
+      - name: Units ordered by product
+        type: chart
+        chart: bar
+        dimension: product
+        metrics: [units_ordered]
+      - name: Units ordered by month
+        type: chart
+        chart: bar
+        dimension: order_month
+        metrics: [units_ordered]
