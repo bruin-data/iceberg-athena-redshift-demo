@@ -12,7 +12,7 @@ dac --config .bruin-local.yml check --dir dashboards
 dac --config .bruin-local.yml serve --dir dashboards
 ```
 
-The fixture contains eight synthetic line items and four orders. PyIceberg writes the line items to a local Iceberg table. DuckDB reads that snapshot, joins the orders and customers using the SQL from the repository's Redshift mart, and exposes the resulting table to the shared semantic model. The local config maps the model's connection name, `redshift-default`, to the local DuckDB file. The first run downloads Python packages and the DuckDB Iceberg extension. Generated files stay in `examples/local/state/`.
+The fixture contains eight synthetic line items and four orders. PyIceberg writes the line items to a local Iceberg table. DuckDB reads that snapshot, joins the orders and customers using the SQL from the repository's Redshift mart, and exposes the resulting table to the shared semantic model. The local config maps the model's connection name, `redshift-default`, to the local DuckDB file. The first run downloads Python packages and the DuckDB Iceberg extension. Data and generated assets stay in `examples/local/state/`. Connection settings are written to the ignored `.bruin-local.yml` in the repository root.
 
 Try asking Claude Code: “Which product contributed most to the change in units ordered between November and December 2025? Read the metric definition, run the semantic query above and show the four product-month values.” Mugs go from 10 to 15 and totes from 6 to 5. The total rises from 16 to 20 units.
 

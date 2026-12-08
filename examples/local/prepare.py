@@ -5,6 +5,7 @@
 """Prepare a local Iceberg fixture and a DuckDB version of the repository mart."""
 import json
 import subprocess
+from urllib.parse import unquote, urlsplit
 from pathlib import Path
 
 import pyarrow as pa
@@ -26,7 +27,7 @@ columns = ["order_id", "line_item_id", "line_item_name", "line_item_quantity", "
 data = pa.Table.from_pylist([dict(zip(columns, row)) for row in items])
 table = catalog.create_table_if_not_exists("demo_shopify.order_item_lines", schema=data.schema)
 table.overwrite(data)
-metadata = table.metadata_location.removeprefix("file://").replace("'", "''")
+metadata = unquote(urlsplit(table.metadata_location).path).replace("'", "''")
 db = state / "shopify.duckdb"
 sql = f"""
 INSTALL iceberg; LOAD iceberg;

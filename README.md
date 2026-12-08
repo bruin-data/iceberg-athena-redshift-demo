@@ -93,7 +93,7 @@ This will run the pipeline to get all the historical data from Shopify, and buil
 
 ## Explore the order-line mart
 
-The [semantic model](semantic/shopify_sales.yml) defines units ordered as the sum of line-item quantities. The [dashboard](dashboards/shopify.yml) shows units by product and by order month. Both use the existing Redshift mart and its configured connection.
+The [semantic model](semantic/shopify_sales.yml) defines units ordered as the sum of line-item quantities. The [dashboard](dashboards/shopify.yml) shows total units by order month. The semantic query below breaks those totals down by product. Both use the existing Redshift mart and its configured connection.
 
 After running the AWS pipeline, execute these commands from the repository root:
 
