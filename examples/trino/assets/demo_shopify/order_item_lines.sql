@@ -2,8 +2,6 @@
 type: trino.sql
 materialization:
   type: table
-depends:
-  - demo_raw.shopify_orders
 @bruin */
 
 SELECT
@@ -12,7 +10,7 @@ SELECT
     item.name AS line_item_name,
     item.quantity AS line_item_quantity,
     CAST(item.price AS DECIMAL(18, 2)) AS line_item_price
-FROM iceberg.demo_raw.shopify_orders AS o
+FROM demo_raw.shopify_orders AS o
 CROSS JOIN UNNEST(CAST(json_parse(o.line_items) AS
     ARRAY(ROW(id VARCHAR, name VARCHAR, quantity INTEGER, price VARCHAR))
 )) AS item(id, name, quantity, price)

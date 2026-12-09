@@ -47,7 +47,8 @@ assets.mkdir(parents=True, exist_ok=True)
 mart = assets / "demo_mart" / asset.name
 mart.parent.mkdir(exist_ok=True)
 sql_asset = asset.read_text().replace("type: rs.sql", "type: duckdb.sql")
-mart.write_text(sql_asset.replace("name: demo_mart.shopify_order_lines\n", ""))
+_, body = sql_asset.split("@bruin */", 1)
+mart.write_text("/* @bruin\ntype: duckdb.sql\nmaterialization:\n  type: table\n@bruin */" + body)
 legacy = assets / asset.name
 if legacy.is_file() and legacy.read_text() == sql_asset:
     legacy.unlink()
@@ -59,4 +60,5 @@ for upstream in ["orders", "customers", "order_item_lines"]:
 config = root / ".bruin-local.yml"
 config.write_text("default_environment: default\nenvironments:\n  default:\n    connections:\n"
                   "      duckdb:\n        - name: redshift-default\n          path: " + json.dumps(str(db)) + "\n")
+subprocess.run(["bruin", "patch", "fill-asset-dependencies", str(mart)], cwd=root, check=True)
 print("Iceberg snapshot", table.current_snapshot().snapshot_id)
