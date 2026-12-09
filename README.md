@@ -91,6 +91,20 @@ bruin run --start-date 2010-01-17T00:00:00.000Z --end-date 2025-03-17T23:59:59.9
 
 This will run the pipeline to get all the historical data from Shopify, and build all the tables in Athena and Redshift.
 
+## Explore the order-line mart
+
+The [semantic model](semantic/shopify_sales.yml) defines units ordered as the sum of line-item quantities. The [dashboard](dashboards/shopify.yml) shows total units by order month. The semantic query below breaks those totals down by product. Both use the existing Redshift mart and its configured connection.
+
+After running the AWS pipeline, execute these commands from the repository root:
+
+```sh
+bruin query --pipeline demo-pipeline --semantic-model shopify_sales \
+  --metric units_ordered --dimension product --dimension order_month
+dac --config .bruin.yml serve --dir dashboards
+```
+
+[Run the same mart SQL, metric and dashboard locally](examples/local/README.md) with a small synthetic Iceberg dataset.
+
 # So what?
 
 This pipeline is a demo of the kinds of multi-engine pipelines that can be built with [Bruin](https://github.com/bruin-data/bruin).

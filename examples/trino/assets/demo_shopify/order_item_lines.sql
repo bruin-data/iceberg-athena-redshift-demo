@@ -1,0 +1,16 @@
+/* @bruin
+type: trino.sql
+materialization:
+  type: table
+@bruin */
+
+SELECT
+    o.id AS order_id,
+    item.id AS line_item_id,
+    item.name AS line_item_name,
+    item.quantity AS line_item_quantity,
+    CAST(item.price AS DECIMAL(18, 2)) AS line_item_price
+FROM demo_raw.shopify_orders AS o
+CROSS JOIN UNNEST(CAST(json_parse(o.line_items) AS
+    ARRAY(ROW(id VARCHAR, name VARCHAR, quantity INTEGER, price VARCHAR))
+)) AS item(id, name, quantity, price)

@@ -1,0 +1,26 @@
+name: shopify_sales
+source:
+  table: demo_mart.shopify_order_lines
+  connection: redshift-default
+dimensions:
+  - name: product
+    expression: line_item_name
+    type: string
+    description: Product name recorded on the order line.
+  - name: order_month
+    expression: date_trunc('month', order_created_at)
+    type: time
+    description: Calendar month when the order was created.
+  - name: customer
+    expression: cast(customer_id as varchar)
+    type: string
+    description: Shopify customer ID associated with the order.
+metrics:
+  - name: units_ordered
+    expression: sum(line_item_quantity)
+    description: Quantity ordered across line items, before refunds or returns.
+  - name: average_basket_size
+    expression: >-
+      1.0 * sum(line_item_quantity)
+      / nullif(count(distinct order_id), 0)
+    description: Units per distinct order in the selection. Grouping by product counts that product's units per order containing it.
