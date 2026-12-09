@@ -2,7 +2,6 @@
 type: trino.sql
 materialization:
   type: table
-  strategy: create+replace
 depends:
   - demo_raw.shopify_orders
 @bruin */

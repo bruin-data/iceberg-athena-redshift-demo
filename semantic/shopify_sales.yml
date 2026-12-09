@@ -8,7 +8,7 @@ dimensions:
     type: string
     description: Product name recorded on the order line.
   - name: order_month
-    expression: cast(date_trunc('month', cast(order_created_at as timestamp)) as date)
+    expression: date_trunc('month', order_created_at)
     type: time
     description: Calendar month when the order was created.
   - name: customer
