@@ -1,7 +1,5 @@
 /* @bruin
-name: demo_shopify.order_item_lines
 type: trino.sql
-connection: trino-default
 materialization:
   type: table
   strategy: create+replace

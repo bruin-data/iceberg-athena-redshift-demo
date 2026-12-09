@@ -44,7 +44,13 @@ subprocess.run(["duckdb", "-bail", str(db)], input=sql, text=True, check=True)
 asset = root / "demo-pipeline/assets/mart/shopify_order_lines.sql"
 assets = state / "pipeline/assets"
 assets.mkdir(parents=True, exist_ok=True)
-(assets / asset.name).write_text(asset.read_text().replace("type: rs.sql", "type: duckdb.sql"))
+mart = assets / "demo_mart" / asset.name
+mart.parent.mkdir(exist_ok=True)
+sql_asset = asset.read_text().replace("type: rs.sql", "type: duckdb.sql")
+mart.write_text(sql_asset.replace("name: demo_mart.shopify_order_lines\n", ""))
+legacy = assets / asset.name
+if legacy.is_file() and legacy.read_text() == sql_asset:
+    legacy.unlink()
 for upstream in ["orders", "customers", "order_item_lines"]:
     (assets / f"{upstream}.sql").write_text(
         f"/* @bruin\nname: demo_shopify.{upstream}\ntype: duckdb.sql\n"
