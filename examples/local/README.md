@@ -16,4 +16,6 @@ The fixture contains eight synthetic line items and four orders. PyIceberg write
 
 Try asking Claude Code: “Which product contributed most to the change in units ordered between November and December 2025? Read the metric definition, run the semantic query above and show the four product-month values.” Mugs go from 10 to 15 and totes from 6 to 5. The total rises from 16 to 20 units.
 
-[Optional Trino writer SQL](trino_order_item_lines.sql) illustrates how to publish the same five order-line fields from nested Shopify JSON to a shared Iceberg catalog. The local walkthrough starts from a snapshot produced by PyIceberg.
+The model also exposes `average_basket_size` (units per distinct order) and a `customer` dimension. With the local fixture, grouping by order month gives 8 units per order in November and 10 in December.
+
+The [optional Bruin Trino asset](trino_order_item_lines.sql) can replace `demo-pipeline/assets/shopify/order_item_lines.sql` in a copy of the AWS pipeline. Configure `trino-default` with the Iceberg catalog as its default catalog, the existing raw table and a writable `demo_shopify` schema. Bruin uses the declared dependency to order the run and renders the table materialization for the SELECT. The create+replace strategy rebuilds the output. The local walkthrough supplies the input snapshot with PyIceberg.

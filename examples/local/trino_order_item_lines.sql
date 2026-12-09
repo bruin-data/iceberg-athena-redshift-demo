@@ -1,6 +1,14 @@
--- Optional upstream writer. Assumes an Iceberg catalog and an orders table
--- whose line_items column is Shopify JSON text. Run once to create the table.
-CREATE TABLE iceberg.demo_shopify.order_item_lines AS
+/* @bruin
+name: demo_shopify.order_item_lines
+type: trino.sql
+connection: trino-default
+materialization:
+  type: table
+  strategy: create+replace
+depends:
+  - demo_raw.shopify_orders
+@bruin */
+
 SELECT
     o.id AS order_id,
     item.id AS line_item_id,
